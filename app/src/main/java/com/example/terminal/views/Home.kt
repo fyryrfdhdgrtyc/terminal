@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -23,8 +24,11 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,15 +37,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.compose.TerminalTheme
+import com.example.compose.backgroundDark
 import com.example.compose.primaryContainerDark
 import com.example.compose.primaryDark
 import com.example.compose.secondaryDark
@@ -56,11 +63,19 @@ fun Header(vm: TheViewModel = viewModel()) {
     val tablesList = listOf(1, 2, 3 ,4 ,5, 6, 7)
 
     var waiterExpanded by remember { mutableStateOf(false) }
-    var selectedWaiter by remember { mutableStateOf("Официант") }
+    var selectedWaiter by remember { mutableStateOf(if (Order.waiter > 0) {
+        waitersList.find { it.id == Order.waiter }?.waiter ?: "Официант"
+    } else {
+        "Официант"
+    })}
 
 
     var tableExpanded by remember { mutableStateOf(false) }
-    var selectedTable by remember { mutableStateOf("Стол") }
+    var selectedTable by remember { mutableStateOf(if (Order.table > 0) {
+        tablesList.find { it == Order.table }.toString() ?: "Стол"
+    } else {
+        "Стол"
+    })}
 
     Box(
         Modifier
@@ -103,23 +118,23 @@ fun Header(vm: TheViewModel = viewModel()) {
                         expanded = waiterExpanded,
                         onDismissRequest = { waiterExpanded = false }
                     ) {
-                        waitersList.forEach { option ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        option.waiter,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 16.sp
-                                    )
-                                },
-                                onClick = {
-                                    selectedWaiter = option.waiter
-                                    Order.waiter = option.id
-                                    waiterExpanded = false
-                                },
-                                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-                            )
-                        }
+                            waitersList.forEach { option ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            option.waiter,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 16.sp
+                                        )
+                                    },
+                                    onClick = {
+                                        Order.waiter = option.id
+                                        selectedWaiter = option.waiter
+                                        waiterExpanded = false
+                                    },
+                                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                                )
+                            }
                     }
                 }
 
@@ -174,18 +189,65 @@ fun Header(vm: TheViewModel = viewModel()) {
 }
 
 @Composable
-fun PosListItem(name: String, count: Int){
-    Column(Modifier
-        .padding(10.dp)
-        .fillMaxWidth(), horizontalAlignment = Alignment.Start){
-        Text(
-            text = name,
-            textAlign = TextAlign.Start,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color = primaryDark
-        )
+fun PosListItem(name: String, count: Int, index: Int, price: Float, vm: TheViewModel = viewModel()){
+
+
+
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            when(value){
+                SwipeToDismissBoxValue.StartToEnd -> {
+                    vm.changeCount(index, +1)
+                    vm.recalculateTotal()
+                    false}
+                SwipeToDismissBoxValue.EndToStart -> {
+                    vm.changeCount(index, -1)
+                    vm.recalculateTotal()
+                    !(count > 0)}
+                SwipeToDismissBoxValue.Settled -> false
+            }
+
+        }
+    )
+
+    SwipeToDismissBox(state =  dismissState,
+        backgroundContent = {
+            val color = when (dismissState.dismissDirection) {
+                SwipeToDismissBoxValue.StartToEnd -> Color(0xFF4CAF50)
+                SwipeToDismissBoxValue.EndToStart -> Color(0xFFF44336)
+                SwipeToDismissBoxValue.Settled -> Color.Transparent
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color)
+            )
+        }){
+        Row(Modifier
+            .padding(horizontal = 10.dp)
+            .fillMaxWidth()
+            .background(color = backgroundDark)
+            .height(64.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
+            Text(
+                text = name,
+                textAlign = TextAlign.Start,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = primaryDark,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(250.dp)
+            )
+            Text(
+                text = "$price * $count",
+                fontSize = 18.sp,
+                color = secondaryDark
+            )
+        }
     }
+
+
 }
 
 @Composable
@@ -198,20 +260,28 @@ fun Home(addNew: () -> Unit, vm: TheViewModel = viewModel()){
                 LazyColumn(Modifier
                     .fillMaxWidth()
                     .padding(bottom = 112.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    items(Order.positions.size) { item ->
-                        PosListItem(Order.dishes[item], Order.positions[item].count)
+                    if (!Order.positions.isEmpty()){
+                        items(items = Order.positions, key = { position -> position.dishid }) { position->
+                            val dish = vm.dishes.value.find { it.id == position.dishid }
+                            val dishName = dish?.name ?: "Неизвестное блюдо"
+                            val dishPrice = dish?.price ?: 0f
+
+                            PosListItem(dishName, position.count, position.dishid, dishPrice)
+                        }
                     }
+                    else item{Text(text = "Добавьте позиции в заказ", fontSize = 18.sp, textAlign = TextAlign.Center, color = secondaryDark, modifier = Modifier.padding(bottom = 10.dp))}
+
                     item { Button(addNew, Modifier.width(100.dp), colors = ButtonDefaults.buttonColors(primaryContainerDark, primaryDark) ){Text("+", fontSize = 18.sp) } }
                 }
             }
-            
-            Button({ print("ok") }, Modifier
+
+            Button({ vm.sendOrder() }, Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp)
                 .padding(horizontal = 24.dp)
                 .height(64.dp)
                 .fillMaxWidth()
-                , colors = ButtonDefaults.buttonColors(primaryContainerDark, primaryDark)) { Text("Оплатить", fontSize = 18.sp)}
+                , colors = ButtonDefaults.buttonColors(primaryContainerDark, primaryDark)) { Text("Оплатить ${Order.total}", fontSize = 18.sp)}
 
         }
 

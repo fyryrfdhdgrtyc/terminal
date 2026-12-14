@@ -1,6 +1,8 @@
 package com.example.terminal.models
 
+import com.google.gson.annotations.SerializedName
+
 data class Position(
-    var dishid: Int,
-    var count: Int
+    @SerializedName("dish_id") var dishid: Int,
+    @SerializedName("count") var count: Int
 )

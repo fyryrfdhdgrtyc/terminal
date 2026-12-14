@@ -13,7 +13,6 @@ object Order {
 
     val positions = mutableStateListOf<Position>()
 
-    val dishes= mutableStateListOf<String>()
 
     var total by mutableFloatStateOf(0f)
 }
