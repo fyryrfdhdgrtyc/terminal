@@ -1,0 +1,36 @@
+BEGIN TRANSACTION;
+CREATE TABLE IF NOT EXISTS "Dish" (
+	"id"	INTEGER,
+	"name"	TEXT NOT NULL,
+	"price"	REAL NOT NULL,
+	PRIMARY KEY("id" AUTOINCREMENT)
+);
+CREATE TABLE IF NOT EXISTS "Order" (
+	"id"	INTEGER,
+	"createdat"	TEXT NOT NULL,
+	"table_no"	INTEGER NOT NULL,
+	"waiter_id"	INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY("waiter_id") REFERENCES "Waiter"("id") ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS "Position" (
+	"order_id"	INTEGER NOT NULL,
+	"dish_id"	INTEGER NOT NULL,
+	"count"	INTEGER NOT NULL DEFAULT 1,
+	FOREIGN KEY("dish_id") REFERENCES "Dish"("id") ON DELETE CASCADE,
+	FOREIGN KEY("order_id") REFERENCES "Order"("id")
+);
+CREATE TABLE IF NOT EXISTS "Waiter" (
+	"id"	INTEGER,
+	"name"	TEXT NOT NULL,
+	"last_name"	TEXT NOT NULL,
+	PRIMARY KEY("id" AUTOINCREMENT)
+);
+CREATE TABLE IF NOT EXISTS "Transaction" (
+	"id" INTEGER,
+	"createdat" TEXT NOT NULL,
+	"order_id" INTEGER NOT NULL,
+	"amount" REAL NOT NULL,
+	FOREIGN KEY("order_id") REFERENCES "Order"("id")
+);
+COMMIT;
