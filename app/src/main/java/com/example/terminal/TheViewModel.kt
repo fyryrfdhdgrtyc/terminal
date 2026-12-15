@@ -81,7 +81,7 @@ class TheViewModel: ViewModel() {
         }.toFloat()
     }
 
-    fun sendOrder(){
+    fun sendOrder(message:(String) -> Unit){
 
         viewModelScope.launch {
             try {
@@ -89,12 +89,15 @@ class TheViewModel: ViewModel() {
                     Client.apiService.newOrder(Order.table, Order.waiter, Order.positions)
                     Order.positions.clear()
                     Order.total = 0f
+                    message("Успешная оплата заказа")
                 }
                 else throw Exception("Not enough data to send")
 
             }
             catch (e: Exception){
                 Log.e("SendingErr", "${e.message}")
+                message(e.message.toString())
+
             }
         }
     }

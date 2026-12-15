@@ -1,5 +1,6 @@
 package com.example.terminal.views
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -253,6 +255,7 @@ fun PosListItem(name: String, count: Int, index: Int, price: Float, vm: TheViewM
 @Composable
 fun Home(addNew: () -> Unit, vm: TheViewModel){
     TerminalTheme() {
+        val context = LocalContext.current
         Box(Modifier.fillMaxSize()){
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Header(vm)
@@ -275,7 +278,8 @@ fun Home(addNew: () -> Unit, vm: TheViewModel){
                 }
             }
 
-            Button({ vm.sendOrder() }, Modifier
+            Button({ vm.sendOrder({message ->
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()}) }, Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp)
                 .padding(horizontal = 24.dp)
