@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.composable
@@ -40,9 +41,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Main() {
         val navController = rememberNavController()
+        val vm: TheViewModel = viewModel()
         NavHost(navController = navController, startDestination = "Home"){
-            composable("Home"){Home(addNew = {navController.navigate("select")})}
-            composable("select"){ Select(goback = {if (navController.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) navController.popBackStack()})}
+            composable("Home"){Home(vm = vm, addNew = {navController.navigate("select")})}
+            composable("select"){ Select(vm = vm, goback = {if (navController.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) navController.popBackStack()})}
             }
 
 }

@@ -26,7 +26,7 @@ import com.example.terminal.models.Order
 import com.example.terminal.models.Position
 
 @Composable
-fun ListItem(name: String, price: Float, id: Int, goback: () -> Unit, vm: TheViewModel = viewModel()){
+fun ListItem(name: String, price: Float, id: Int, goback: () -> Unit, vm: TheViewModel){
     Column(Modifier
         .padding(10.dp)
         .fillMaxWidth()
@@ -54,7 +54,7 @@ fun ListItem(name: String, price: Float, id: Int, goback: () -> Unit, vm: TheVie
 }
 
 @Composable
-fun Select(vm: TheViewModel = viewModel(), goback: () -> Unit) {
+fun Select(vm: TheViewModel, goback: () -> Unit) {
 
     val dishesList = vm.dishes.value
 
@@ -67,7 +67,8 @@ fun Select(vm: TheViewModel = viewModel(), goback: () -> Unit) {
                             dishesList[item].name,
                             dishesList[item].price,
                             dishesList[item].id,
-                            goback
+                            goback,
+                            vm
                         )
                     }
 

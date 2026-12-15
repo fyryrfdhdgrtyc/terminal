@@ -58,7 +58,7 @@ import com.example.terminal.models.Waiter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Header(vm: TheViewModel = viewModel()) {
+fun Header(vm: TheViewModel) {
     val waitersList: List<Waiter> = vm.waiters.value
     val tablesList = listOf(1, 2, 3 ,4 ,5, 6, 7)
 
@@ -189,7 +189,7 @@ fun Header(vm: TheViewModel = viewModel()) {
 }
 
 @Composable
-fun PosListItem(name: String, count: Int, index: Int, price: Float, vm: TheViewModel = viewModel()){
+fun PosListItem(name: String, count: Int, index: Int, price: Float, vm: TheViewModel){
 
 
 
@@ -251,11 +251,11 @@ fun PosListItem(name: String, count: Int, index: Int, price: Float, vm: TheViewM
 }
 
 @Composable
-fun Home(addNew: () -> Unit, vm: TheViewModel = viewModel()){
+fun Home(addNew: () -> Unit, vm: TheViewModel){
     TerminalTheme() {
         Box(Modifier.fillMaxSize()){
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Header()
+                Header(vm)
                 Spacer(Modifier.height(24.dp))
                 LazyColumn(Modifier
                     .fillMaxWidth()
@@ -266,7 +266,7 @@ fun Home(addNew: () -> Unit, vm: TheViewModel = viewModel()){
                             val dishName = dish?.name ?: "Неизвестное блюдо"
                             val dishPrice = dish?.price ?: 0f
 
-                            PosListItem(dishName, position.count, position.dishid, dishPrice)
+                            PosListItem(dishName, position.count, position.dishid, dishPrice, vm)
                         }
                     }
                     else item{Text(text = "Добавьте позиции в заказ", fontSize = 18.sp, textAlign = TextAlign.Center, color = secondaryDark, modifier = Modifier.padding(bottom = 10.dp))}
